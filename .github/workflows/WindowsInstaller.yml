@@ -15,6 +15,10 @@ on:
         description: 'x64 run ID (url part)'
         required: true
         type: number
+      arm64:
+        description: 'arm64 run ID (url part)'
+        required: true
+        type: number
 
 jobs:
   WindowsInstaller:
@@ -35,6 +39,11 @@ jobs:
         with:
           run-id: ${{inputs.x64}}
           path: WindowsInstaller/x64
+      - name: Download arm64 artifact
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{inputs.arm64}}
+          path: WindowsInstaller/arm64
           github-token: ${{github.token}}
       - name: Create installer
         run: |
