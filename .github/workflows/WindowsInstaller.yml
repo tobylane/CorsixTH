@@ -33,21 +33,21 @@ jobs:
           run-id: ${{inputs.x86}}
           path: WindowsInstaller/x86
           github-token: ${{github.token}}
-          repository: 'CorsixTH/CorsixTH'
+          repository: CorsixTH/CorsixTH
       - name: Download x64 artifact
         uses: actions/download-artifact@v8
         with:
           run-id: ${{inputs.x64}}
           github-token: ${{github.token}}
           path: WindowsInstaller/x64
-          repository: 'CorsixTH/CorsixTH'
+          repository: CorsixTH/CorsixTH
       - name: Download arm64 artifact
         uses: actions/download-artifact@v8
         with:
           run-id: ${{inputs.arm64}}
           path: WindowsInstaller/arm64
           github-token: ${{github.token}}
-          repository: 'CorsixTH/CorsixTH'
+          repository: CorsixTH/CorsixTH
       - name: Create installer
         run: |
           cd WindowsInstaller
