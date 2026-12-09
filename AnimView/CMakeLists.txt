@@ -46,7 +46,7 @@ else()
   )
 endif()
 
-target_link_libraries(AnimView RncLib)
+target_link_libraries(AnimView PRIVATE RncLib)
 
 # Set language standard
 set_property(TARGET AnimView PROPERTY CXX_STANDARD 17)
@@ -56,17 +56,32 @@ set_property(TARGET AnimView PROPERTY CXX_STANDARD_REQUIRED ON)
 ## Finding libraries
 
 # Find WxWidgets
-set(wxWidgets_USE_LIBS core base) # optionally: more than wx std libs
-find_package(wxWidgets REQUIRED)
+# Try modern wxWidgets 3.3+ CONFIG package first
+find_package(wxWidgets CONFIG QUIET COMPONENTS core base)
+
 if(wxWidgets_FOUND)
-  link_libraries(${wxWidgets_LIBRARIES})
-  include_directories(${wxWidgets_INCLUDE_DIRS})
-  include(${wxWidgets_USE_FILE})
-  target_link_libraries(AnimView ${wxWidgets_LIBRARIES})
-  message("  wxWidgets found")
+  target_link_libraries(AnimView PRIVATE wx::core wx::base)
+    message("  wxWidgets found")
 else()
-  message(FATAL_ERROR "error: wxWidgets library not found, it is required to build")
-  message("Make sure the path is correctly defined or set the environment variable WXWIN to the correct location")
+  # Fallback for wxWidgets 3.2 and older
+  find_package(wxWidgets COMPONENTS core base)
+  if(wxWidgets_FOUND)
+    include(${wxWidgets_USE_FILE})
+    target_link_libraries(AnimView PRIVATE ${wxWidgets_LIBRARIES})
+    message("  wxWidgets found")
+  else()
+    message("Make sure the path is correctly defined or set the environment variable WXWIN to the correct location")
+    message(FATAL_ERROR "error: wxWidgets library not found, it is required to build")
+  endif()
+endif()
+
+if(WIN32 AND TARGET wx::core)
+  add_custom_command(TARGET AnimView POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      $<TARGET_RUNTIME_DLLS:AnimView>
+      $<TARGET_FILE_DIR:AnimView>
+    COMMAND_EXPAND_LISTS
+  )
 endif()
 
 if(MSVC)
