@@ -61,7 +61,7 @@ find_package(wxWidgets CONFIG QUIET COMPONENTS core base)
 
 if(wxWidgets_FOUND)
   target_link_libraries(AnimView PRIVATE wx::core wx::base)
-    message("  wxWidgets found")
+    message("  wxWidgets found test")
 else()
   # Fallback for wxWidgets 3.2 and older
   find_package(wxWidgets COMPONENTS core base)
